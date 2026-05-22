@@ -1,0 +1,272 @@
+{
+  "metadata": {
+    "description": "Structured log entries in Loki/Elasticsearch format. Covers the incident window 13:55–14:10 UTC across four services.",
+    "services": ["order-processing-service", "cache-redis-01", "db-postgres-primary", "api-gateway"]
+  },
+  "logs": [
+    {
+      "timestamp": "2024-01-15T13:55:12.341Z",
+      "level": "INFO",
+      "service": "order-processing-service",
+      "logger": "com.company.orders.OrderController",
+      "message": "Order processing started. Throughput: 342 req/min. Cache hit rate: 94.3%.",
+      "trace_id": null,
+      "exception": null
+    },
+    {
+      "timestamp": "2024-01-15T13:57:44.882Z",
+      "level": "WARN",
+      "service": "cache-redis-01",
+      "logger": "redis.server",
+      "message": "Memory usage at 54% of maxmemory (278MB/512MB). Eviction policy: allkeys-lru. Evictions in last 60s: 12,847.",
+      "trace_id": null,
+      "exception": null
+    },
+    {
+      "timestamp": "2024-01-15T13:58:31.104Z",
+      "level": "WARN",
+      "service": "cache-redis-01",
+      "logger": "redis.server",
+      "message": "Memory usage at 71% of maxmemory (368MB/512MB). Evictions accelerating: 48,213 evictions in last 60s. High eviction rate may degrade cache effectiveness.",
+      "trace_id": null,
+      "exception": null
+    },
+    {
+      "timestamp": "2024-01-15T13:58:47.219Z",
+      "level": "WARN",
+      "service": "order-processing-service",
+      "logger": "com.company.orders.cache.CacheClient",
+      "message": "Cache hit rate degrading: 84.2% (normal: 94%). Increased database load expected.",
+      "trace_id": null,
+      "exception": null
+    },
+    {
+      "timestamp": "2024-01-15T13:59:23.667Z",
+      "level": "WARN",
+      "service": "cache-redis-01",
+      "logger": "redis.server",
+      "message": "Memory usage at 87% of maxmemory (447MB/512MB). CRITICAL: Eviction rate unsustainable. 142,891 evictions in last 60s.",
+      "trace_id": null,
+      "exception": null
+    },
+    {
+      "timestamp": "2024-01-15T13:59:58.441Z",
+      "level": "WARN",
+      "service": "order-processing-service",
+      "logger": "com.company.orders.cache.CacheClient",
+      "message": "Cache hit rate critically low: 61.8%. DB connection pool utilization rising to 34 active connections.",
+      "trace_id": null,
+      "exception": null
+    },
+    {
+      "timestamp": "2024-01-15T14:00:41.773Z",
+      "level": "WARN",
+      "service": "order-processing-service",
+      "logger": "com.company.orders.db.ConnectionPool",
+      "message": "DB connection pool pressure: 58/100 connections active. Avg wait time: 312ms. Consider scaling if sustained.",
+      "trace_id": null,
+      "exception": null
+    },
+    {
+      "timestamp": "2024-01-15T14:01:08.229Z",
+      "level": "WARN",
+      "service": "api-gateway",
+      "logger": "com.company.gateway.upstream.HealthChecker",
+      "message": "Upstream health degraded: order-processing-service P99 latency 2,341ms (SLA: 500ms). Not yet failing health checks.",
+      "trace_id": null,
+      "exception": null
+    },
+    {
+      "timestamp": "2024-01-15T14:01:53.338Z",
+      "level": "ERROR",
+      "service": "order-processing-service",
+      "logger": "com.company.orders.db.ConnectionPool",
+      "message": "DB connection pool at 84% capacity (84/100). Wait time: 2,341ms. Approaching exhaustion.",
+      "trace_id": null,
+      "exception": null
+    },
+    {
+      "timestamp": "2024-01-15T14:02:00.012Z",
+      "level": "FATAL",
+      "service": "cache-redis-01",
+      "logger": "redis.server",
+      "message": "OOM command not allowed when used memory > 'maxmemory'. Killing background process. Redis entering read-only crash state.",
+      "trace_id": null,
+      "exception": {
+        "type": "OutOfMemoryError",
+        "message": "Used memory 511.8MB exceeds maxmemory 512MB. allkeys-lru eviction failed to free sufficient memory under write load.",
+        "stack_trace": null
+      }
+    },
+    {
+      "timestamp": "2024-01-15T14:02:01.887Z",
+      "level": "ERROR",
+      "service": "order-processing-service",
+      "logger": "com.company.orders.cache.CacheClient",
+      "message": "Failed to connect to Redis cache-redis-01:6379. Connection refused. Falling back to database for all reads.",
+      "trace_id": null,
+      "exception": {
+        "type": "RedisConnectionException",
+        "message": "Connection refused: cache-redis-01:6379. Host is not accepting connections.",
+        "stack_trace": [
+          "com.company.orders.cache.CacheClient.get(CacheClient.java:87)",
+          "com.company.orders.service.OrderService.getOrder(OrderService.java:134)",
+          "com.company.orders.OrderController.handleGetOrder(OrderController.java:56)"
+        ]
+      }
+    },
+    {
+      "timestamp": "2024-01-15T14:02:14.553Z",
+      "level": "ERROR",
+      "service": "order-processing-service",
+      "logger": "com.company.orders.cache.CacheClient",
+      "message": "Cache hit rate dropped to 0%. All 342 req/min now hitting database directly. Connection pool will exhaust.",
+      "trace_id": null,
+      "exception": null
+    },
+    {
+      "timestamp": "2024-01-15T14:02:41.112Z",
+      "level": "ERROR",
+      "service": "order-processing-service",
+      "logger": "com.company.orders.db.ConnectionPool",
+      "message": "DB connection pool EXHAUSTED: 100/100 connections active. New requests are queuing. Avg GetConnection() wait: 8,512ms.",
+      "trace_id": "a3f8c2d1e4b7f9a2",
+      "exception": null
+    },
+    {
+      "timestamp": "2024-01-15T14:03:02.774Z",
+      "level": "ERROR",
+      "service": "order-processing-service",
+      "logger": "com.company.orders.db.ConnectionPool",
+      "message": "Connection pool timeout. Request waited 8,500ms and did not acquire a connection.",
+      "trace_id": "a3f8c2d1e4b7f9a2",
+      "exception": {
+        "type": "TimeoutException",
+        "message": "Connection pool exhausted after 8500ms. Pool size: 100, all connections active. Possible cause: upstream cache failure forcing all requests to database.",
+        "stack_trace": [
+          "com.company.orders.db.ConnectionPool.getConnection(ConnectionPool.java:203)",
+          "com.company.orders.repository.OrderRepository.findById(OrderRepository.java:78)",
+          "com.company.orders.service.OrderService.getOrder(OrderService.java:141)",
+          "com.company.orders.OrderController.handleGetOrder(OrderController.java:56)"
+        ]
+      }
+    },
+    {
+      "timestamp": "2024-01-15T14:03:04.331Z",
+      "level": "ERROR",
+      "service": "order-processing-service",
+      "logger": "com.company.orders.db.ConnectionPool",
+      "message": "Connection pool timeout. Request waited 8,500ms and did not acquire a connection.",
+      "trace_id": "b9e1a4c6f2d8e3b1",
+      "exception": {
+        "type": "TimeoutException",
+        "message": "Connection pool exhausted after 8500ms. Pool size: 100, all connections active. Possible cause: upstream cache failure forcing all requests to database.",
+        "stack_trace": [
+          "com.company.orders.db.ConnectionPool.getConnection(ConnectionPool.java:203)",
+          "com.company.orders.repository.OrderRepository.findById(OrderRepository.java:78)",
+          "com.company.orders.service.OrderService.getOrder(OrderService.java:141)",
+          "com.company.orders.OrderController.handleGetOrder(OrderController.java:56)"
+        ]
+      }
+    },
+    {
+      "timestamp": "2024-01-15T14:03:08.901Z",
+      "level": "ERROR",
+      "service": "api-gateway",
+      "logger": "com.company.gateway.upstream.CircuitBreaker",
+      "message": "Circuit breaker OPEN for upstream order-processing-service. 73% of requests returning HTTP 500 in the last 30s. Rejecting new requests.",
+      "trace_id": null,
+      "exception": null
+    },
+    {
+      "timestamp": "2024-01-15T14:03:21.447Z",
+      "level": "ERROR",
+      "service": "order-processing-service",
+      "logger": "com.company.orders.db.ConnectionPool",
+      "message": "Connection pool timeout. Request waited 8,500ms and did not acquire a connection.",
+      "trace_id": "c7d2b5e8f1a3c9d4",
+      "exception": {
+        "type": "TimeoutException",
+        "message": "Connection pool exhausted after 8500ms. Pool size: 100, all connections active. Possible cause: upstream cache failure forcing all requests to database.",
+        "stack_trace": [
+          "com.company.orders.db.ConnectionPool.getConnection(ConnectionPool.java:203)",
+          "com.company.orders.repository.OrderRepository.findById(OrderRepository.java:78)",
+          "com.company.orders.service.OrderService.getOrder(OrderService.java:141)",
+          "com.company.orders.OrderController.handleGetOrder(OrderController.java:56)"
+        ]
+      }
+    },
+    {
+      "timestamp": "2024-01-15T14:04:15.662Z",
+      "level": "ERROR",
+      "service": "db-postgres-primary",
+      "logger": "postgres.autovacuum",
+      "message": "Autovacuum cannot keep up with table bloat. Table orders_active has 2.1M dead tuples. High connection count (100) is causing lock contention.",
+      "trace_id": null,
+      "exception": null
+    },
+    {
+      "timestamp": "2024-01-15T14:05:33.118Z",
+      "level": "ERROR",
+      "service": "order-processing-service",
+      "logger": "com.company.orders.db.ConnectionPool",
+      "message": "Connection pool timeout. Request waited 8,500ms and did not acquire a connection.",
+      "trace_id": "d4f9c3a7b2e6d1f8",
+      "exception": {
+        "type": "TimeoutException",
+        "message": "Connection pool exhausted after 8500ms. Pool size: 100, all connections active. Possible cause: upstream cache failure forcing all requests to database.",
+        "stack_trace": [
+          "com.company.orders.db.ConnectionPool.getConnection(ConnectionPool.java:203)",
+          "com.company.orders.repository.OrderRepository.findById(OrderRepository.java:78)",
+          "com.company.orders.service.OrderService.getOrder(OrderService.java:141)",
+          "com.company.orders.OrderController.handleGetOrder(OrderController.java:56)"
+        ]
+      }
+    },
+    {
+      "timestamp": "2024-01-15T14:07:03.224Z",
+      "level": "INFO",
+      "service": "cache-redis-01",
+      "logger": "redis.server",
+      "message": "Redis replica cache-redis-02 promoted to primary. Accepting write connections. Memory usage: 12.4MB.",
+      "trace_id": null,
+      "exception": null
+    },
+    {
+      "timestamp": "2024-01-15T14:07:18.883Z",
+      "level": "INFO",
+      "service": "order-processing-service",
+      "logger": "com.company.orders.cache.CacheClient",
+      "message": "Successfully reconnected to Redis cache-redis-02:6379. Cache hit rate recovering.",
+      "trace_id": null,
+      "exception": null
+    },
+    {
+      "timestamp": "2024-01-15T14:07:44.991Z",
+      "level": "INFO",
+      "service": "order-processing-service",
+      "logger": "com.company.orders.db.ConnectionPool",
+      "message": "Connection pool pressure relieving. Active connections: 61/100. Avg wait: 1,243ms. Cache restoring normal database traffic patterns.",
+      "trace_id": null,
+      "exception": null
+    },
+    {
+      "timestamp": "2024-01-15T14:08:31.774Z",
+      "level": "INFO",
+      "service": "api-gateway",
+      "logger": "com.company.gateway.upstream.CircuitBreaker",
+      "message": "Circuit breaker CLOSED for order-processing-service. Error rate dropped to 1.2%. Resuming normal traffic routing.",
+      "trace_id": null,
+      "exception": null
+    },
+    {
+      "timestamp": "2024-01-15T14:09:12.448Z",
+      "level": "INFO",
+      "service": "order-processing-service",
+      "logger": "com.company.orders.OrderController",
+      "message": "Service fully recovered. Throughput: 339 req/min. Cache hit rate: 92.7%. DB connections: 12 active. Error rate: 0.5%.",
+      "trace_id": null,
+      "exception": null
+    }
+  ]
+}

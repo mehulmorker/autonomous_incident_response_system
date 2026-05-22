@@ -1,0 +1,27 @@
+{
+  "incident_id": "INC-4029",
+  "alert_name": "HighErrorRate",
+  "severity": "critical",
+  "status": "firing",
+  "service": "order-processing-service",
+  "triggered_at": "2024-01-15T14:03:00Z",
+  "description": "HTTP error rate exceeded 50% threshold for order-processing-service over the last 5 minutes.",
+  "generator_url": "http://prometheus:9090/graph?g0.expr=rate(http_requests_total%7Bstatus%3D~%225..%22%7D%5B5m%5D)+%2F+rate(http_requests_total%5B5m%5D)+%3E+0.5",
+  "labels": {
+    "alertname": "HighErrorRate",
+    "env": "production",
+    "region": "us-east-1",
+    "service": "order-processing-service",
+    "team": "platform",
+    "severity": "critical"
+  },
+  "annotations": {
+    "summary": "order-processing-service error rate is 73% (threshold: 50%)",
+    "description": "The service has been returning HTTP 5xx errors at a rate of 73% for the past 5 minutes. Downstream dependencies may be impacted.",
+    "runbook_url": "https://internal-wiki/runbooks/high-error-rate"
+  },
+  "investigation_window": {
+    "start": "2024-01-15T13:55:00Z",
+    "end": "2024-01-15T14:10:00Z"
+  }
+}

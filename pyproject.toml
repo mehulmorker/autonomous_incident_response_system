@@ -1,0 +1,42 @@
+[project]
+name = "backend-incident-intelligence-agent"
+version = "0.1.0"
+description = "Autonomous multi-agent incident triage and RCA system built with LangGraph"
+requires-python = ">=3.12"
+dependencies = [
+    # Orchestration (always required)
+    "langgraph>=0.2.73",
+    "langchain-core>=0.3.62",
+    "langchain-text-splitters>=0.3.0",
+
+    # API layer (always required)
+    "fastapi>=0.115.12",
+    "uvicorn>=0.34.2",
+
+    # Vector database (always required — local, free)
+    "chromadb>=0.5.23",
+
+    # Data validation (always required)
+    "pydantic>=2.11.4",
+
+    # Environment management (always required)
+    "python-dotenv>=1.1.0",
+]
+
+[project.optional-dependencies]
+# Install with: uv sync --extra paid
+paid = [
+    "langchain-openai>=0.3.0",
+    "openai>=1.70.0",
+]
+
+# Install with: uv sync --extra free
+# WARNING: pulls in PyTorch + NVIDIA CUDA libs (~1.5GB). Use on machines with 16GB+ RAM.
+free = [
+    "langchain-ollama>=0.2.0",
+    "sentence-transformers>=3.4.1",
+    "langchain-community>=0.3.0",
+]
+
+[dependency-groups]
+dev = []

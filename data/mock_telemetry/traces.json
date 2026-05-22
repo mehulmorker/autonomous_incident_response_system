@@ -1,0 +1,266 @@
+{
+  "metadata": {
+    "description": "Distributed traces in Jaeger/OpenTelemetry format. Three traces: one healthy baseline, one during peak incident, one post-recovery.",
+    "traces": {
+      "trace_healthy": "Baseline request at 13:55 — normal latency, cache hit",
+      "trace_incident": "Request at 14:03 — full timeout path through connection pool exhaustion",
+      "trace_recovery": "Request at 14:08 — recovered with new Redis primary"
+    }
+  },
+  "traces": [
+    {
+      "trace_id": "f1a2b3c4d5e6f7a8",
+      "description": "Healthy baseline — GET /orders/{id} completing normally before incident",
+      "total_duration_ms": 48,
+      "status": "OK",
+      "started_at": "2024-01-15T13:55:08.112Z",
+      "spans": [
+        {
+          "span_id": "s001",
+          "parent_span_id": null,
+          "operation_name": "HTTP GET /orders/{id}",
+          "service": "api-gateway",
+          "start_time": "2024-01-15T13:55:08.112Z",
+          "duration_ms": 48,
+          "status": "OK",
+          "tags": {
+            "http.method": "GET",
+            "http.url": "/orders/ORD-98231",
+            "http.status_code": 200,
+            "span.kind": "server"
+          }
+        },
+        {
+          "span_id": "s002",
+          "parent_span_id": "s001",
+          "operation_name": "HTTP GET /orders/{id}",
+          "service": "order-processing-service",
+          "start_time": "2024-01-15T13:55:08.119Z",
+          "duration_ms": 39,
+          "status": "OK",
+          "tags": {
+            "http.method": "GET",
+            "http.status_code": 200,
+            "span.kind": "server"
+          }
+        },
+        {
+          "span_id": "s003",
+          "parent_span_id": "s002",
+          "operation_name": "Cache.Get",
+          "service": "order-processing-service",
+          "start_time": "2024-01-15T13:55:08.121Z",
+          "duration_ms": 3,
+          "status": "OK",
+          "tags": {
+            "cache.backend": "redis",
+            "cache.host": "cache-redis-01:6379",
+            "cache.hit": true,
+            "cache.key": "order:ORD-98231"
+          }
+        },
+        {
+          "span_id": "s004",
+          "parent_span_id": "s002",
+          "operation_name": "OrderService.buildResponse",
+          "service": "order-processing-service",
+          "start_time": "2024-01-15T13:55:08.125Z",
+          "duration_ms": 32,
+          "status": "OK",
+          "tags": {
+            "order.id": "ORD-98231",
+            "order.status": "SHIPPED"
+          }
+        }
+      ]
+    },
+    {
+      "trace_id": "a3f8c2d1e4b7f9a2",
+      "description": "Incident trace — GET /orders/{id} timing out due to connection pool exhaustion caused by Redis OOM",
+      "total_duration_ms": 12447,
+      "status": "TIMEOUT",
+      "started_at": "2024-01-15T14:03:01.114Z",
+      "spans": [
+        {
+          "span_id": "s101",
+          "parent_span_id": null,
+          "operation_name": "HTTP GET /orders/{id}",
+          "service": "api-gateway",
+          "start_time": "2024-01-15T14:03:01.114Z",
+          "duration_ms": 12447,
+          "status": "ERROR",
+          "tags": {
+            "http.method": "GET",
+            "http.url": "/orders/ORD-99104",
+            "http.status_code": 504,
+            "error": true,
+            "error.message": "Gateway timeout waiting for upstream order-processing-service",
+            "span.kind": "server"
+          }
+        },
+        {
+          "span_id": "s102",
+          "parent_span_id": "s101",
+          "operation_name": "HTTP GET /orders/{id}",
+          "service": "order-processing-service",
+          "start_time": "2024-01-15T14:03:01.121Z",
+          "duration_ms": 12438,
+          "status": "ERROR",
+          "tags": {
+            "http.method": "GET",
+            "http.status_code": 500,
+            "error": true,
+            "span.kind": "server"
+          }
+        },
+        {
+          "span_id": "s103",
+          "parent_span_id": "s102",
+          "operation_name": "Cache.Get",
+          "service": "order-processing-service",
+          "start_time": "2024-01-15T14:03:01.123Z",
+          "duration_ms": 3001,
+          "status": "ERROR",
+          "tags": {
+            "cache.backend": "redis",
+            "cache.host": "cache-redis-01:6379",
+            "cache.hit": false,
+            "error": true,
+            "error.type": "RedisConnectionException",
+            "error.message": "Connection refused: cache-redis-01:6379"
+          }
+        },
+        {
+          "span_id": "s104",
+          "parent_span_id": "s102",
+          "operation_name": "DB.GetConnection",
+          "service": "order-processing-service",
+          "start_time": "2024-01-15T14:03:04.124Z",
+          "duration_ms": 8512,
+          "status": "TIMEOUT",
+          "tags": {
+            "db.type": "postgresql",
+            "db.host": "db-postgres-primary:5432",
+            "db.name": "orders_db",
+            "db.pool.size": 100,
+            "db.pool.active": 100,
+            "db.pool.waiting": 47,
+            "error": true,
+            "error.type": "TimeoutException",
+            "error.message": "Connection pool exhausted after 8500ms. Pool size: 100, all connections active."
+          }
+        },
+        {
+          "span_id": "s105",
+          "parent_span_id": "s102",
+          "operation_name": "OrderService.handleError",
+          "service": "order-processing-service",
+          "start_time": "2024-01-15T14:03:12.636Z",
+          "duration_ms": 23,
+          "status": "OK",
+          "tags": {
+            "error.handled": true,
+            "response.status": 500
+          }
+        }
+      ]
+    },
+    {
+      "trace_id": "e9b4f1c8a3d7e2f6",
+      "description": "Recovery trace — GET /orders/{id} completing normally after Redis failover to cache-redis-02",
+      "total_duration_ms": 122,
+      "status": "OK",
+      "started_at": "2024-01-15T14:08:14.331Z",
+      "spans": [
+        {
+          "span_id": "s201",
+          "parent_span_id": null,
+          "operation_name": "HTTP GET /orders/{id}",
+          "service": "api-gateway",
+          "start_time": "2024-01-15T14:08:14.331Z",
+          "duration_ms": 122,
+          "status": "OK",
+          "tags": {
+            "http.method": "GET",
+            "http.url": "/orders/ORD-99287",
+            "http.status_code": 200,
+            "span.kind": "server"
+          }
+        },
+        {
+          "span_id": "s202",
+          "parent_span_id": "s201",
+          "operation_name": "HTTP GET /orders/{id}",
+          "service": "order-processing-service",
+          "start_time": "2024-01-15T14:08:14.338Z",
+          "duration_ms": 112,
+          "status": "OK",
+          "tags": {
+            "http.method": "GET",
+            "http.status_code": 200,
+            "span.kind": "server"
+          }
+        },
+        {
+          "span_id": "s203",
+          "parent_span_id": "s202",
+          "operation_name": "Cache.Get",
+          "service": "order-processing-service",
+          "start_time": "2024-01-15T14:08:14.340Z",
+          "duration_ms": 4,
+          "status": "OK",
+          "tags": {
+            "cache.backend": "redis",
+            "cache.host": "cache-redis-02:6379",
+            "cache.hit": false,
+            "cache.note": "Cold cache after failover — key not yet repopulated"
+          }
+        },
+        {
+          "span_id": "s204",
+          "parent_span_id": "s202",
+          "operation_name": "DB.GetConnection",
+          "service": "order-processing-service",
+          "start_time": "2024-01-15T14:08:14.345Z",
+          "duration_ms": 4,
+          "status": "OK",
+          "tags": {
+            "db.type": "postgresql",
+            "db.host": "db-postgres-primary:5432",
+            "db.pool.size": 100,
+            "db.pool.active": 28
+          }
+        },
+        {
+          "span_id": "s205",
+          "parent_span_id": "s202",
+          "operation_name": "DB.Query",
+          "service": "order-processing-service",
+          "start_time": "2024-01-15T14:08:14.350Z",
+          "duration_ms": 88,
+          "status": "OK",
+          "tags": {
+            "db.type": "postgresql",
+            "db.statement": "SELECT * FROM orders WHERE id = $1",
+            "db.rows_returned": 1
+          }
+        },
+        {
+          "span_id": "s206",
+          "parent_span_id": "s202",
+          "operation_name": "Cache.Set",
+          "service": "order-processing-service",
+          "start_time": "2024-01-15T14:08:14.439Z",
+          "duration_ms": 3,
+          "status": "OK",
+          "tags": {
+            "cache.backend": "redis",
+            "cache.host": "cache-redis-02:6379",
+            "cache.key": "order:ORD-99287",
+            "cache.ttl_seconds": 300
+          }
+        }
+      ]
+    }
+  ]
+}
